@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOLA OM SAUDI - ANGINE V4.2</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial;background:#07130d;color:#fff}
+header{background:#0a2e1a;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d4af37}
+header b{font-size:20px;letter-spacing:.5px} header span{color:#d4af37;font-size:12px}
+nav{display:flex;gap:8px;padding:10px;background:#0f3d24;flex-wrap:wrap}
+nav button{border:1px solid #2d6a4a;background:#123f2a;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+nav button.on{background:#d4af37;color:#111}
+main{max-width:1080px;margin:0 auto;padding:16px}
+.card{background:#10281c;border:1px solid #2d6a4a;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px} .gold{color:#ffd700} .muted{color:#b7c9bd;font-size:13px}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #2d6a4a;background:#07130d;color:#fff;margin:6px 0}
+button.primary{background:#d4af37;color:#111;border:0;padding:12px 16px;border-radius:10px;font-weight:800;cursor:pointer}
+button.ghost{background:#1a4a32;color:#fff;border:1px solid #2d6a4a;padding:10px 14px;border-radius:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid #2d6a4a;padding:9px;text-align:left}
+.badge{display:inline-block;background:#1a4a32;border:1px solid #d4af37;padding:4px 8px;border-radius:20px;font-size:12px}
+.warn{background:#3a2a00;border:1px solid #d4af37;padding:10px;border-radius:10px;font-size:13px}
+</style></head>
+<body>
+<header><div><b>BOLA OM SAUDI</b><br><span>Analisa pakai ANGINE V4.2 - Bukan asal tebak</span></div><div class="badge">Analisa Only - Bukan Judi</div></header>
+<nav>
+<button class="on" onclick="show('match',this)">Semua Match</button>
+<button onclick="show('hasil',this)">Hasil Analisa Kita</button>
+<button onclick="show('history',this)">History</button>
+<button onclick="show('setting',this)">Setting / API</button>
+<button onclick="show('cara',this)">Cara Pakai</button>
+</nav>
+<main>
+<div id="match" class="page">
+<div class="card"><h2>Semua Match</h2><p class="muted">Web ini analisa only. Data tidak ditebak. Yang belum ada dibiarkan kosong / kuning.</p>
+<div class="warn"><b>Cara Manual - Tempel JSON dari Worker (Pasti Jalan):</b><br>1) Buka di tab baru: <b>https://proud-queen-302d.diflokss.workers.dev/matches?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD</b><br>2) Copy semua JSON-nya<br>3) Tempel di bawah, pencet Proses JSON. Jangan tempel API Key / Token, hanya JSON data match.</div>
+<label>Tanggal (DD/MM/YYYY)</label><input id="tgl" value="02/12/2026">
+<label>Tempel JSON dari Worker di sini</label><textarea id="jsonIn" rows="8" placeholder='Tempel JSON dari Worker di sini... contoh: {"matches":[...]}'></textarea>
+<button class="primary" onclick="proses()">Proses JSON</button> <button class="ghost" onclick="contoh()">Coba Contoh Data</button>
+<p id="hasilInfo" class="muted"></p>
+<div id="tabel"></div>
+</div>
+<div class="card"><h3>Detail Match (klik di tabel)</h3><div id="detail" class="muted">Belum ada match yang dipilih. Pilih match di tabel untuk isi ANGINE: Lineup, Pemain OUT, X Bursa, Pompa, Kamar Gol.</div></div>
+</div>
+<div id="hasil" class="page" style="display:none"><div class="card"><h2>Hasil Analisa Kita</h2><p class="muted">Pick yang sudah dianalisa ANGINE. Setiap pick wajib ada alasan, evaluasi, history.</p><div id="picks"></div></div></div>
+<div id="history" class="page" style="display:none"><div class="card"><h2>History</h2><p class="muted">History tidak dihapus, hanya diarsipkan. Update 29 Nov - 2 Des 2026 masih menunggu data asli.</p><div id="histList"></div></div></div>
+<div id="setting" class="page" style="display:none">
+<div class="card"><h2>Setting / API - 2 API Terpisah</h2>
+<h3 class="gold">SECTION 1 - API-FOOTBALL / football-data.org</h3><p class="muted">Untuk jadwal, skor FT, lineup, pemain OUT, home streak, momentum.</p>
+<label>URL Proxy Backend API-Football</label><input id="urlFB" placeholder="https://proud-queen-302d.diflokss.workers.dev">
+<button class="primary" onclick="saveFB()">Simpan URL Proxy API-Football</button><p id="statFB" class="muted"></p>
+<p class="muted">Key disimpan di Cloudflare Worker sebagai Secret bernama <b>API_KEY</b> (API-Football) atau <b>FD_TOKEN</b> (football-data.org), bukan di web ini.</p>
+<h3 class="gold">SECTION 2 - THE ODDS API</h3><p class="muted">Untuk AH, 1X2, O/U, X Bursa Ngepur/Nahan/Jebak, Pompa, Odds Kunci vs Odds Tutup.</p>
+<label>URL Proxy Backend Odds API</label><input id="urlOD" placeholder="https://calm-king-e985.diflokss.workers.dev">
+<button class="primary" onclick="saveOD()">Simpan URL Proxy Odds API</button><p id="statOD" class="muted"></p>
+<p class="muted">Key disimpan di Cloudflare Worker ke-2 sebagai Secret bernama <b>ODDS_API_KEY</b>, bukan di web ini. Odds API adalah patokan, jangan campur sumber lain.</p>
+<div class="warn">Jangan spam - Free API-Football 10 request/menit, 100/hari. Odds 500 credits/bulan. Cache: data tanggal+liga yang sama ditampilkan dari cache, tidak narik lagi kecuali Tarik Ulang.</div>
+</div></div>
+<div id="cara" class="page" style="display:none"><div class="card"><h2>Cara Pakai ANGINE V4.2</h2><ol><li>Setting: isi 2 URL Worker, Simpan.</li><li>Semua Match: tempel JSON dari Worker, Proses JSON.</li><li>Klik match, isi Lineup, Pemain OUT per peran, X Bursa, Pompa.</li><li>Jadikan Pick: masuk ke Hasil Analisa Kita.</li><li>History: evaluasi setelah FT, jangan hapus.</li></ol><p class="muted">Aturan: Analisa only, bukan judi. Alasan wajib. Data unknown = kosong + kuning, jangan ditebak.</p></div></div>
+</main>
+<script>
+let matches=[];
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function toDate(ddmmyyyy){let p=ddmmyyyy.split('/'); if(p.length!==3) return ddmmyyyy; return p[2]+'-'+p[1]+'-'+p[0];}
+function fmt(iso){if(!iso) return '-'; let d=new Date(iso); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});}
+function proses(){
+ let txt=document.getElementById('jsonIn').value.trim();
+ if(!txt){alert('Tempel JSON dulu, Om.');return;}
+ try{let j=JSON.parse(txt); let list=[];
+  if(j.matches && Array.isArray(j.matches)){ list=j.matches.map(m=>({id:m.id,date:(m.utcDate||'').slice(0,10),home:m.homeTeam?.name||'-',away:m.awayTeam?.name||'-',league:m.competition?.name||'-',code:m.competition?.code||'',status:m.status||'',sh:m.score?.fullTime?.home,sa:m.score?.fullTime?.away})); }
+  else if(j.response && Array.isArray(j.response)){ list=j.response.map(r=>({id:r.fixture?.id,date:(r.fixture?.date||'').slice(0,10),home:r.teams?.home?.name||'-',away:r.teams?.away?.name||'-',league:r.league?.name||'-',code:'',status:r.fixture?.status?.short||'',sh:r.goals?.home,sa:r.goals?.away})); }
+  else {alert('Format JSON tidak dikenal. Harus ada matches[] atau response[].');return;}
+  matches=list; localStorage.setItem('bola_matches',JSON.stringify(list));
+  document.getElementById('hasilInfo').innerText='Berhasil memproses '+list.length+' match dari JSON. Tanggal dipilih: '+fmt(toDate(document.getElementById('tgl').value)+'T00:00:00Z');
+  render(); }catch(e){alert('JSON tidak valid: '+e.message);}
+}
+function render(){
+ let h='<table><tr><th>Tanggal</th><th>Liga</th><th>Match</th><th>Status</th><th>Skor</th><th>Aksi</th></tr>';
+ matches.forEach((m,i)=>{ h+='<tr><td>'+m.date+'</td><td><span class="badge">'+(m.league||'-')+'</span></td><td><b>'+m.home+' vs '+m.away+'</b></td><td>'+(m.status||'-')+'</td><td>'+(m.sh==null?'?':m.sh)+' - '+(m.sa==null?'?':m.sa)+'</td><td><button class="ghost" onclick="detail('+i+')">Bedah</button></td></tr>'; });
+ h+='</table>'; if(!matches.length) h='<p class="muted">Belum ada data. Tempel JSON dulu.</p>';
+ document.getElementById('tabel').innerHTML=h;
+}
+function detail(i){let m=matches[i]; document.getElementById('detail').innerHTML='<b>'+m.home+' vs '+m.away+'</b><br>Liga: '+m.league+' | Tanggal: '+m.date+' | Status: '+m.status+' | Skor: '+(m.sh==null?'?':m.sh)+' - '+(m.sa==null?'?':m.sa)+'<br><br><label>Lineup / Pemain OUT (isi manual)</label><textarea rows="3" placeholder="Contoh: OUT: Bek Kiri (Pilar), Striker (Top Skor)"></textarea><label>X Bursa</label><select><option>Ngepur</option><option>Nahan</option><option>Jebak</option></select><label>Pompa / Kamar Gol</label><input placeholder="Isi manual dari Odds API"><button class="primary" onclick="jadikan('+i+')">Jadikan Pick</button>'; }
+function jadikan(i){let m=matches[i]; let picks=JSON.parse(localStorage.getItem('bola_picks')||'[]'); picks.push(m); localStorage.setItem('bola_picks',JSON.stringify(picks)); renderPicks(); alert('Masuk ke Hasil Analisa Kita: '+m.home+' vs '+m.away);}
+function renderPicks(){let picks=JSON.parse(localStorage.getItem('bola_picks')||'[]'); document.getElementById('picks').innerHTML = picks.length? picks.map(p=>'<div class="card"><b>'+p.home+' vs '+p.away+'</b> - '+p.league+' - '+p.date+'<br><span class="muted">Alasan ANGINE: isi di detail match sebelum FT. Evaluasi setelah FT.</span></div>').join('') : '<p class="muted">Belum ada pick.</p>';}
+function contoh(){document.getElementById('jsonIn').value=JSON.stringify({matches:[{id:1,utcDate:'2026-12-02T20:00:00Z',status:'FINISHED',homeTeam:{name:'Chelsea'},awayTeam:{name:'Crystal Palace'},score:{fullTime:{home:2,away:1}},competition:{name:'Premier League',code:'PL'}},{id:2,utcDate:'2026-12-02T20:00:00Z',status:'FINISHED',homeTeam:{name:'Liverpool'},awayTeam:{name:'Sunderland'},score:{fullTime:{home:1,away:1}},competition:{name:'Premier League',code:'PL'}}]}); proses();}
+function saveFB(){let v=document.getElementById('urlFB').value.trim(); localStorage.setItem('urlFB',v); document.getElementById('statFB').innerText='Proxy API-Football tersimpan: '+v; }
+function saveOD(){let v=document.getElementById('urlOD').value.trim(); localStorage.setItem('urlOD',v); document.getElementById('statOD').innerText='Proxy Odds API tersimpan: '+v; }
+window.onload=function(){let fb=localStorage.getItem('urlFB'); if(fb){document.getElementById('urlFB').value=fb; document.getElementById('statFB').innerText='Proxy API-Football tersimpan: '+fb;} let od=localStorage.getItem('urlOD'); if(od){document.getElementById('urlOD').value=od; document.getElementById('statOD').innerText='Proxy Odds API tersimpan: '+od;} let mm=localStorage.getItem('bola_matches'); if(mm){matches=JSON.parse(mm); render();} renderPicks();};
+</script></body></html>

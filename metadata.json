@@ -1,0 +1,8 @@
+{
+  "name": "BOLA OM SAUDI",
+  "description": "Workspace analisa pertandingan sepak bola dan parlay terstruktur dengan metode ANGINE dan integrasi proxy dua API terpisah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
